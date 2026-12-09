@@ -1,147 +1,85 @@
-# Anuj Biswal — Full-Stack Developer Portfolio
+# Anuj Biswal — Static Developer Portfolio
 
-A dark, responsive React portfolio with an Express/SQLite API and a protected admin dashboard. Portfolio content is stored in SQLite and can be managed without editing frontend source files.
+A responsive React + Vite + TypeScript portfolio. It is **100% static**: no backend, database, API, authentication, admin dashboard, or environment variables.
 
-## Stack
-
-- Frontend: React, Vite, TypeScript, React Router, Axios, CSS
-- Backend: Node.js, Express (JavaScript), SQLite (`better-sqlite3`)
-- Security: JWT, bcryptjs, Helmet, CORS, login rate limiting, Multer upload limits
-
-## Folder structure
+## Structure
 
 ```text
-project/
+my-portfolio-main/
 ├── frontend/
-│   ├── public/assets/
+│   ├── public/
+│   │   ├── assets/
+│   │   │   ├── profile/profile.jpg
+│   │   │   ├── projects/
+│   │   │   ├── certificates/
+│   │   │   └── resume/Anuj_Biswal_Resume.pdf
+│   │   ├── favicon.svg
+│   │   └── _redirects
 │   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── admin/
-│   │   ├── services/
-│   │   ├── styles/
-│   │   ├── types/
+│   │   ├── components/Navbar.tsx
+│   │   ├── pages/Home.tsx
+│   │   ├── styles/global.css
+│   │   ├── content.ts
 │   │   ├── App.tsx
 │   │   └── main.tsx
-│   ├── package.json
-│   └── vite.config.ts
-├── backend/
-│   ├── src/
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── config/
-│   │   ├── database/
-│   │   └── server.js
-│   ├── .env.example
+│   ├── netlify.toml
 │   └── package.json
 └── README.md
 ```
 
-## Requirements
+## Manage portfolio content
 
-Install Node.js 20 LTS or newer. Use two PowerShell terminals, one for each application.
+Edit `frontend/src/content.ts`. This file contains the profile, introduction, contact details, social links, skills, projects, education, experience, and certifications. Replace the existing sample details with verified information.
 
-## 1. Backend setup (PowerShell)
+### Profile photo
+Copy a square image to `frontend/public/assets/profile/profile.jpg`. The existing profile card loads it automatically. If you prefer another filename, update `site.profileImage` in `content.ts`.
 
-```powershell
-cd .\backend
-Copy-Item .env.example .env
-```
+### Résumé PDF
+Copy your PDF to `frontend/public/assets/resume/Anuj_Biswal_Resume.pdf`. The hero button downloads the PDF directly from the static site. To use a different filename, update `site.resume` in `content.ts`. The PDF must exist at build/deploy time.
 
-Open `backend/.env` and set a unique JWT secret (at least 32 characters) and a strong admin password. Example only — replace these values:
+### Project screenshots
+Copy screenshots into `frontend/public/assets/projects/`. Set each project's `image` to a path such as `/assets/projects/my-project.jpg` and update its description, technologies, GitHub URL, and demo URL in `content.ts`. Use an empty string for `demo` if no live deployment exists.
 
-```env
-PORT=5000
-CLIENT_ORIGIN=http://localhost:5173
-JWT_SECRET=replace_with_a_random_secret_at_least_32_characters
-JWT_EXPIRES_IN=8h
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=use_a_strong_unique_password
-```
+### Certificates and experience
+Add entries to the `certifications` and `experience` arrays in `content.ts`. Put certificate images in `frontend/public/assets/certificates/`. The certificates section appears when at least one certificate is configured.
 
-Then install and start:
+## Local development
 
-```powershell
+Requires Node.js 20 LTS or newer:
+
+```bash
+cd frontend
 npm install
 npm run dev
 ```
 
-The database is created automatically at `backend/data/portfolio.sqlite`. The first admin account is created on startup when `ADMIN_PASSWORD` is set and that username does not already exist. Changing the environment password later does not overwrite an existing admin password.
+## Production checks
 
-## 2. Frontend setup (second PowerShell terminal)
-
-```powershell
-cd .\frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-If the API is hosted somewhere other than `http://localhost:5000/api`, create `frontend/.env` with:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Restart Vite after changing environment variables.
-
-## 3. Admin dashboard
-
-Open `http://localhost:5173/admin/login` and sign in using `ADMIN_USERNAME` and `ADMIN_PASSWORD` from the backend `.env` file. The dashboard supports projects, skills, experience, education, certifications, contact messages, profile settings, and résumé upload. Project images can be uploaded from the project editor area; the resulting `/uploads/...` path can be placed in the project's Image field.
-
-Uploaded files are stored in `backend/uploads`. SQLite data is stored in `backend/data`. Back up both folders.
-
-## 4. Build and checks
-
-Frontend production build and TypeScript check:
-
-```powershell
-cd .\frontend
+```bash
+cd frontend
 npm run typecheck
 npm run build
+npm run preview
 ```
 
-Backend start check:
+The production site is written to `frontend/dist/`.
 
-```powershell
-cd .\backend
-npm start
-```
+## Netlify deployment
 
-Backend test command:
+Set the Netlify build settings as follows:
 
-```powershell
-npm test
-```
+- **Base directory:** `frontend`
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- **Environment variables:** none
+- **Functions/backend:** none
 
-No automated integration test suite has been added yet. Before deployment, manually verify login, unauthorized access, CRUD, file uploads, contact submission, and persistence after restarting the backend.
+The root `netlify.toml` and `frontend/public/_redirects` files provide the SPA fallback. This portfolio uses in-page navigation and needs no server-side routing.
 
-## API overview
+## Before publishing
 
-Public:
-
-- `GET /api/settings`
-- `GET /api/public/projects|skills|experience|education|certifications`
-- `POST /api/contact`
-- `POST /api/auth/login`
-
-Protected (send `Authorization: Bearer <token>`):
-
-- `GET /api/admin/overview`
-- `GET|POST /api/admin/projects|skills|experience|education|certifications`
-- `PUT|DELETE /api/admin/:table/:id`
-- `GET /api/admin/messages`
-- `PATCH|DELETE /api/admin/messages/:id` (PATCH uses `/read`)
-- `PUT /api/admin/settings`
-- `POST /api/admin/upload/:kind` (`resume` or `image`; multipart field name `file`)
-
-## Notes before production
-
-- Use HTTPS and a strong, unique JWT secret and admin password.
-- Restrict `CLIENT_ORIGIN` to the deployed frontend origin.
-- Add a dedicated admin password-change flow and token revocation strategy before a public production launch.
-- Store uploaded files on persistent storage and add malware scanning if accepting public uploads.
-- The contact endpoint has validation; add a CAPTCHA or stronger abuse controls before exposing it publicly.
-- The portfolio's starter profile content is editable in the dashboard. Replace the email, resume, profile photo, and project records with verified details before publishing.
+- Add your real public email to `site.email` (leave empty to hide email actions until set).
+- Confirm the GitHub and LinkedIn URLs.
+- Add your profile photo and current résumé PDF.
+- Add screenshots for projects and confirm repository/live-demo links.
+- Verify education, skills, and achievement details before publishing.
