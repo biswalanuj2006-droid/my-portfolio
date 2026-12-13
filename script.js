@@ -35,67 +35,58 @@ if (phoneLink && phoneText) {
 const grid = document.querySelector("#projectsGrid");
 const count = document.querySelector("#projectCount");
 
+// Project cards are stored locally so they appear even when the API is unavailable.
+const projects = [
+  { title: "AI Lyrics Poetry Generator", category: "AI / CREATIVE", description: "A creative AI project exploring poetry and lyric generation from prompts.", tags: ["AI", "Python", "Text Generation"], symbol: "✧" },
+  { title: "Cat vs Dog Classifier", category: "COMPUTER VISION", description: "An image-classification project for distinguishing cat and dog images.", tags: ["Machine Learning", "Computer Vision", "Python"], symbol: "◈" },
+  { title: "College Project", category: "ACADEMIC", description: "An academic project from the developer's project collection.", tags: ["Academic Project"], symbol: "▤" },
+  { title: "College Project Prototype", category: "ACADEMIC", description: "An early prototype developed as part of college project work.", tags: ["Prototype", "Development"], symbol: "⌘" },
+  { title: "Emotional Awareness & Mental Health Companion", category: "AI / WELLBEING", description: "A digital companion concept focused on emotional awareness and supportive wellbeing interactions.", tags: ["Python", "AI", "Wellbeing"], symbol: "♡" },
+  { title: "Hospital Management System", category: "APPLICATION", description: "A software project focused on organizing common hospital-management workflows.", tags: ["Software Development", "Management System"], symbol: "✚" },
+  { title: "A* Algorithm Visualization", category: "ALGORITHMS", description: "A visualization project for exploring A* pathfinding and route search.", tags: ["Python", "Algorithms", "Visualization"], symbol: "⌁" },
+  { title: "Jarvis Desktop Voice Assistant", category: "AUTOMATION", description: "A desktop voice-assistant project built around voice-driven interaction and desktop tasks.", tags: ["Python", "Automation", "Voice"], symbol: "◉" },
+  { title: "Landmark Detection System", category: "COMPUTER VISION", description: "A computer-vision project focused on detecting or identifying landmarks in images.", tags: ["Computer Vision", "Python"], symbol: "⌖" },
+  { title: "Marks Prediction System", category: "MACHINE LEARNING", description: "A prediction project exploring relationships between input features and student marks.", tags: ["Machine Learning", "Prediction", "Python"], symbol: "▥" },
+  { title: "Object Detection System", category: "COMPUTER VISION", description: "A computer-vision project focused on locating and identifying objects in visual input.", tags: ["Computer Vision", "Object Detection"], symbol: "▣" },
+  { title: "OpenCV Experiments", category: "COMPUTER VISION", description: "A collection of image-processing and computer-vision experiments using OpenCV.", tags: ["Python", "OpenCV", "Image Processing"], symbol: "◫" },
+  { title: "Portfolio Website", category: "WEB DEVELOPMENT", description: "A responsive personal portfolio presenting projects, skills, certificates, and contact information.", tags: ["HTML", "CSS", "JavaScript", "Vercel"], symbol: "⌘" },
+  { title: "RareSynth", category: "EXPERIMENTAL", description: "A project from the developer's project collection; further details can be added when documented.", tags: ["Project"], symbol: "✳" },
+  { title: "Real Estate Prediction System", category: "MACHINE LEARNING", description: "A machine-learning project focused on estimating real-estate values from property-related inputs.", tags: ["Machine Learning", "Prediction", "Python"], symbol: "⌂" },
+  { title: "Student Performance Analyzer", category: "DATA ANALYSIS", description: "A data-analysis project for examining student performance and summarizing academic data.", tags: ["Python", "Pandas", "Data Analysis"], symbol: "▥" },
+  { title: "Weapon Detection System", category: "COMPUTER VISION", description: "A computer-vision demonstration exploring detection of weapon-like objects in visual input.", tags: ["Computer Vision", "Object Detection"], symbol: "◎" }
+];
+
 function createProjectCard(project) {
   const article = document.createElement("article");
   article.className = "project-card glass";
-
   const top = document.createElement("div");
   top.className = "project-top";
   const symbol = document.createElement("span");
   symbol.className = "project-symbol";
   symbol.textContent = project.symbol || "✳";
-  const link = document.createElement("a");
-  link.className = "project-link";
-  link.href = project.url || "#contact";
-  link.textContent = "↗";
-  link.setAttribute("aria-label", `Open ${project.title}`);
-  if (project.url && project.url !== "#contact") {
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-  }
-  top.append(symbol, link);
-
+  const mark = document.createElement("span");
+  mark.className = "project-symbol project-card-mark";
+  mark.textContent = "↗";
+  top.append(symbol, mark);
+  const category = document.createElement("div");
+  category.className = "project-category";
+  category.textContent = project.category || "PROJECT";
   const title = document.createElement("h3");
   title.textContent = project.title;
   const description = document.createElement("p");
   description.textContent = project.description;
-
   const tags = document.createElement("div");
   tags.className = "tags";
-  (Array.isArray(project.tags) ? project.tags : []).forEach((tag) => {
+  (project.tags || []).forEach((tag) => {
     const item = document.createElement("span");
     item.textContent = tag;
     tags.append(item);
   });
-
-  article.append(top, title, description, tags);
+  article.append(top, category, title, description, tags);
   return article;
 }
 
-async function loadProjects() {
-  if (!grid || !count) return;
-  try {
-    const response = await fetch("/api/projects", {
-      method: "GET",
-      headers: { "Accept": "application/json" }
-    });
-    if (!response.ok) throw new Error(`Projects API returned ${response.status}`);
-    const data = await response.json();
-    if (!Array.isArray(data.projects) || data.projects.length === 0) {
-      throw new Error("No project data returned");
-    }
-    grid.replaceChildren(...data.projects.map(createProjectCard));
-    count.textContent = `${data.projects.length} FEATURED PROJECTS`;
-  } catch (error) {
-    console.warn("Could not load projects; showing local fallback.", error);
-    const fallback = [
-      { title: "Student Performance Analyzer", description: "A data analysis project concept for exploring student results, summary statistics, and trends.", tags: ["Python", "Pandas", "Data Analysis"], symbol: "▥" },
-      { title: "AI Research Assistant", description: "An AI/ML project concept focused on making information easier to search, organize, and understand.", tags: ["Python", "NLP", "AI/ML"], symbol: "✧" },
-      { title: "Developer Productivity Hub", description: "A responsive productivity dashboard concept combining tasks, notes, and useful daily tools.", tags: ["JavaScript", "REST API", "Frontend"], symbol: "⌘" }
-    ];
-    grid.replaceChildren(...fallback.map(createProjectCard));
-    count.textContent = "FEATURED PROJECTS";
-  }
+if (grid && count) {
+  grid.replaceChildren(...projects.map(createProjectCard));
+  count.textContent = `${projects.length} PROJECTS`;
 }
-
-loadProjects();
